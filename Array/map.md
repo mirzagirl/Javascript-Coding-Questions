@@ -37,3 +37,5 @@ Validate that the callback is a function and reject a `null` or `undefined` rece
 ## Scope
 
 This is a learning implementation for ordinary arrays. It does not reproduce every native behavior, including array-like length conversion, array subclass handling, or the non-enumerable property descriptor used by built-in methods.
+
+See also: [Borrowing array methods and interview notes](method-borrowing.md).

@@ -46,4 +46,4 @@ Arrow callbacks keep their surrounding `this` and ignore `thisArg`.
 
 This is a learning implementation for ordinary arrays. It does not reproduce every native behavior, including array-like length conversion, array subclass handling, or the non-enumerable property descriptor used by built-in methods.
 
-See also: [map polyfill](map.md).
+See also: [map polyfill](map.md) and [borrowing array methods and interview notes](method-borrowing.md).
