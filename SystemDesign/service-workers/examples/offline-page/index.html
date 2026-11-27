@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Offline Practice</title>
+</head>
+<body>
+  <h1>This page can open offline!</h1>
+  <p>The service worker saves a copy of this page.</p>
+  <p id="status">Preparing offline support...</p>
+
+  <script>
+    async function registerWorker() {
+      const status = document.querySelector("#status");
+
+      if (!("serviceWorker" in navigator)) {
+        status.textContent = "Service workers are not supported.";
+        return;
+      }
+
+      try {
+        await navigator.serviceWorker.register("./sw.js");
+        await navigator.serviceWorker.ready;
+
+        status.textContent = navigator.serviceWorker.controller
+          ? "This page is controlled by a service worker."
+          : "Worker ready. Reload once to let it control this page.";
+      } catch (error) {
+        status.textContent = "Service worker setup failed.";
+        console.error(error);
+      }
+    }
+
+    registerWorker();
+  </script>
+</body>
+</html>
