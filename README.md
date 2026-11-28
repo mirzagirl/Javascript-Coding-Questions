@@ -2,10 +2,18 @@
 
 JavaScript practice exercises and interview notes.
 
+## Interview Questions
+
+- [All interview practice questions](Questions/README.md)
+- [System Design questions](Questions/SystemDesign/README.md)
+- [WebSocket questions](Questions/SystemDesign/websockets.md)
+
 ## System Design
 
 - [System Design notes](SystemDesign/README.md)
 - [Service worker lifecycle and offline example](SystemDesign/service-workers/README.md)
+- [WebSocket interview answer cues](SystemDesign/websockets.md)
+- [SSE and a food delivery example](SystemDesign/server-sent-events.md)
 
 ## JavaScript practice
 

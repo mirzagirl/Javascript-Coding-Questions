@@ -2,6 +2,11 @@
 
 Practice questions only. Keep explanations and answers in the existing notes folders.
 
+## System Design
+
+- [All System Design questions](SystemDesign/README.md)
+- [WebSocket interview questions](SystemDesign/websockets.md)
+
 ## Objects
 
 - [assign](Objects/assign.md)
