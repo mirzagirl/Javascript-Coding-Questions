@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Semantic HTML and ARIA Practice</title>
+</head>
+<body>
+  <main>
+    <h1>Semantic HTML and ARIA Practice</h1>
+    <p>Use Tab, Enter and Space. Try reading the page with a screen reader.</p>
+
+    <section>
+      <h2>Names and descriptions</h2>
+      <label for="email">Email address</label>
+      <input id="email" type="email" aria-describedby="emailHelp">
+      <p id="emailHelp">We will send your receipt here.</p>
+
+      <label for="password">Password</label>
+      <input id="password" type="password"
+             autocomplete="new-password" aria-describedby="passwordHelp">
+      <p id="passwordHelp">Use at least 12 characters.</p>
+    </section>
+
+    <section>
+      <h2>Expanded and collapsed state</h2>
+      <button id="toggle" type="button"
+              aria-expanded="false" aria-controls="filters">Filters</button>
+      <div id="filters" hidden>
+        <label><input type="checkbox"> In stock only</label>
+      </div>
+    </section>
+
+    <section>
+      <h2>Toggle button state</h2>
+      <button id="muteButton" type="button" aria-pressed="false">Mute</button>
+      <p>This toggles a demonstration state, not actual audio.</p>
+    </section>
+
+    <section>
+      <h2>Native HTML can already provide behavior</h2>
+      <details>
+        <summary>Delivery information</summary>
+        <p>Estimated delivery is three working days.</p>
+      </details>
+      <button type="button" disabled>Unavailable action</button>
+    </section>
+
+    <section>
+      <h2>Live status without moving focus</h2>
+      <button id="cartButton" type="button">Add running shoes to cart</button>
+      <p id="cartStatus" role="status"></p>
+    </section>
+
+    <section>
+      <h2>Icon button name and a native dialog</h2>
+      <button id="openHelp" type="button">Open help</button>
+      <dialog id="helpDialog" aria-labelledby="helpTitle">
+        <h2 id="helpTitle">Practice help</h2>
+        <p>Use the close button or Escape to return to the page.</p>
+        <button id="closeHelp" type="button" aria-label="Close dialog">×</button>
+      </dialog>
+    </section>
+  </main>
+
+  <script>
+    const button = document.querySelector("#toggle");
+    const panel = document.querySelector("#filters");
+
+    button.addEventListener("click", () => {
+      const expanded = button.getAttribute("aria-expanded") === "true";
+      button.setAttribute("aria-expanded", String(!expanded));
+      panel.hidden = expanded;
+    });
+
+    const muteButton = document.querySelector("#muteButton");
+    muteButton.addEventListener("click", () => {
+      const pressed = muteButton.getAttribute("aria-pressed") === "true";
+      muteButton.setAttribute("aria-pressed", String(!pressed));
+    });
+
+    let quantity = 0;
+    document.querySelector("#cartButton").addEventListener("click", () => {
+      quantity++;
+      const noun = quantity === 1 ? "item" : "items";
+      document.querySelector("#cartStatus").textContent =
+        `Running shoes added. ${quantity} ${noun} in your cart.`;
+    });
+
+    const dialog = document.querySelector("#helpDialog");
+    document.querySelector("#openHelp").addEventListener("click", () => {
+      dialog.showModal();
+    });
+    document.querySelector("#closeHelp").addEventListener("click", () => {
+      dialog.close();
+    });
+  </script>
+</body>
+</html>

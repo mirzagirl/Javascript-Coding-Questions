@@ -6,6 +6,7 @@ Practice questions only. Keep explanations and answers in the existing notes fol
 
 - [All System Design questions](SystemDesign/README.md)
 - [WebSocket interview questions](SystemDesign/websockets.md)
+- [Accessibility interview questions](SystemDesign/accessibility.md)
 
 ## Objects
 

@@ -8,6 +8,12 @@ Practice questions are kept separate from explanation notes.
 
 ## Study notes
 
+- [Accessibility notes and examples](../../SystemDesign/accessibility/README.md)
+
 - [WebSocket answer cues](../../SystemDesign/websockets.md)
 - [SSE definition and food delivery example](../../SystemDesign/server-sent-events.md)
 - [All System Design notes](../../SystemDesign/README.md)
+
+## Accessibility
+
+- [Accessibility interview questions](accessibility.md)

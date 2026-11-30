@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ARIA Live Regions Practice</title>
+</head>
+<body>
+  <h1>Live Regions Demo</h1>
+  <p>Enable your screen reader, then try each button.</p>
+
+  <!-- POLITE: announce at a suitable pause. -->
+  <section>
+    <h2>1. Polite — normal updates</h2>
+    <button id="saveButton" type="button">Save changes</button>
+    <p id="saveStatus" aria-live="polite" aria-atomic="true"></p>
+  </section>
+
+  <!-- ASSERTIVE: request an urgent announcement. -->
+  <section>
+    <h2>2. Assertive — urgent updates</h2>
+    <button id="warningButton" type="button">Trigger demo warning</button>
+    <p id="warningStatus" aria-live="assertive" aria-atomic="true"></p>
+  </section>
+
+  <!-- OFF: no automatic announcement while focus is outside. -->
+  <section>
+    <h2>3. Off — updates without automatic announcements</h2>
+    <button id="scoreButton" type="button">Update demo score</button>
+    <p id="scoreStatus" aria-live="off">Score: 120 runs.</p>
+  </section>
+
+  <script>
+    let saves = 0;
+    let warnings = 0;
+    let score = 120;
+
+    document.querySelector("#saveButton").addEventListener("click", () => {
+      saves++;
+      document.querySelector("#saveStatus").textContent =
+        `Changes saved successfully. Save number ${saves}.`;
+    });
+
+    document.querySelector("#warningButton").addEventListener("click", () => {
+      warnings++;
+      document.querySelector("#warningStatus").textContent =
+        `Demo warning ${warnings}: Your session is about to expire.`;
+    });
+
+    document.querySelector("#scoreButton").addEventListener("click", () => {
+      score++;
+      document.querySelector("#scoreStatus").textContent =
+        `Score: ${score} runs.`;
+    });
+  </script>
+</body>
+</html>
