@@ -4,6 +4,8 @@ Frontend system-design revision notes with definitions, practical examples and i
 
 ## Browser platform
 
+- [PWA manifest practice project](pwaapp/README.md)
+
 - [Service worker lifecycle and offline example](service-workers/README.md)
 
 ## Real time communication
@@ -18,6 +20,8 @@ Frontend system-design revision notes with definitions, practical examples and i
 - [System Design practice questions](../Questions/SystemDesign/README.md)
 
 ## Practice applications
+
+- [Original pwaapp folder](pwaapp/README.md#run-the-page) — manifest, HTML, CSS, JavaScript and image, with current setup issues documented.
 
 - [Service worker asset caching project](service-workers/examples/serviceWorker/README.md) — the original local serviceWorker files with HTML, CSS, registration code, worker and image.
 
