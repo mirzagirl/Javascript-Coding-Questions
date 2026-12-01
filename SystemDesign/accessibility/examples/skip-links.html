@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Skip Links Practice</title>
+  <style>
+    .skip-link {
+      position: absolute;
+      top: 0;
+      left: 0;
+      padding: 12px;
+      background: #111;
+      color: white;
+      z-index: 1000;
+      transform: translateY(-100%);
+    }
+
+    .skip-link:focus {
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <!-- First focusable element on the page. -->
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header>
+    <nav aria-label="Primary">
+      <a href="#news">News</a>
+      <a href="#sports">Sports</a>
+    </nav>
+  </header>
+
+  <main id="main-content" tabindex="-1">
+    <h1>Today's updates</h1>
+    <section id="news">
+      <h2>News</h2>
+      <p>Latest news stories.</p>
+      <a href="#sports">Read sports updates</a>
+    </section>
+    <section id="sports">
+      <h2>Sports</h2>
+      <p>Latest sports stories.</p>
+    </section>
+  </main>
+</body>
+</html>

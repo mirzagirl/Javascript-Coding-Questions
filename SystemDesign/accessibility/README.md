@@ -1,6 +1,6 @@
 # Accessibility notes and practice
 
-These notes cover the accessibility questions discussed in this chat, from WCAG levels through live-region code. Start with semantic HTML, add ARIA for missing information, and test actual user journeys with keyboard and assistive technology.
+These notes cover the accessibility questions discussed in this chat, including WCAG levels, screen readers, ARIA, live regions, focus management, keyboard shortcuts, skip links and contrast. Start with semantic HTML, add ARIA for missing information, and test actual user journeys with keyboard and assistive technology.
 
 ## Questions covered
 
@@ -12,6 +12,11 @@ These notes cover the accessibility questions discussed in this chat, from WCAG 
 6. What might a screen reader communicate for these roles, properties and states?
 7. What is an ARIA live region?
 8. How do you implement and compare assertive, polite and off live-region examples?
+9. How do aria-live and roles differ when both can produce announcements?
+10. What is focus management?
+11. What keyboard controls and custom shortcuts should an app support?
+12. What are skip links, and how do you implement them?
+13. What are contrast and contrast ratio?
 
 Use the [questions-only page](../../Questions/SystemDesign/accessibility.md) for interview practice.
 
@@ -354,6 +359,259 @@ Save or open [live-regions.html](examples/live-regions.html). It includes all th
 | Trigger demo warning | Example warning updates | Assertive announcement request |
 | Update demo score | Score increases | No automatic live announcement while focus remains on the button outside the region |
 
+## ARIA live versus role
+
+A role describes what an element is. aria-live specifies the priority of announcements when content changes. Only some roles supply live-region defaults.
+
+| Attribute | Meaning | Live behavior |
+| --- | --- | --- |
+| role="button" | Actionable control | Not automatically a live region |
+| role="status" | Non-urgent status message | Implicit polite and atomic true |
+| role="alert" | Important time-sensitive message | Implicit assertive and atomic true |
+| aria-live="polite" | Announce changes at a suitable opportunity | Does not itself identify a status role |
+
+```html
+<!-- Status semantics plus polite, atomic live behavior. -->
+<p role="status"></p>
+
+<!-- Similar live defaults, but not the status role. -->
+<p aria-live="polite" aria-atomic="true"></p>
+```
+
+These may sound similar when updated, but they do not have identical semantics. For save confirmations or result counts, status is usually suitable; urgent warnings may call for alert. You normally do not need to repeat the corresponding aria-live value on these roles.
+
+A button's role may be announced when it receives focus. That is different from automatically announcing later content changes as a live region. Adding role="button" to a div still does not implement keyboard behavior.
+
+Memory rule: role gives meaning; aria-live gives announcement priority; some roles provide both.
+
+Sources: [status role](https://www.w3.org/TR/wai-aria-1.2/#status), [alert role](https://www.w3.org/TR/wai-aria-1.2/#alert).
+
+## Focus management
+
+Keyboard focus identifies the element that receives keyboard input. Focus management keeps it logical and predictable when a dialog opens, content disappears or a user changes context.
+
+For an Edit profile dialog:
+
+1. Activating Edit profile opens the modal and places focus inside it.
+2. Keyboard navigation stays within the modal's page content while it is open.
+3. The user can close it with a visible control or Escape.
+4. Closing returns focus to the opener if it still exists; otherwise choose a sensible destination.
+
+Use native dialog with showModal when appropriate. A div with role="dialog" does not implement modality, focus containment or Escape handling by itself.
+
+Runnable example: [focus-management.html](examples/focus-management.html).
+
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Focus Management Practice</title>
+</head>
+<body>
+  <h1>Focus Management Practice</h1>
+  <p>Tab to Edit profile and activate it. Close with the button or Escape.</p>
+  <button id="openButton" type="button">Edit profile</button>
+
+  <dialog id="profileDialog" aria-labelledby="dialogTitle">
+    <h2 id="dialogTitle" tabindex="-1">Edit your profile</h2>
+    <label for="name">Name</label>
+    <input id="name" autocomplete="name">
+    <button id="closeButton" type="button">Close</button>
+  </dialog>
+
+  <script>
+    const openButton = document.querySelector("#openButton");
+    const closeButton = document.querySelector("#closeButton");
+    const dialog = document.querySelector("#profileDialog");
+    const title = document.querySelector("#dialogTitle");
+
+    openButton.addEventListener("click", () => {
+      dialog.showModal();
+      title.focus();
+    });
+
+    closeButton.addEventListener("click", () => {
+      dialog.close();
+    });
+
+    // Handles closing through either the button or Escape.
+    dialog.addEventListener("close", () => {
+      openButton.focus();
+    });
+  </script>
+</body>
+</html>
+```
+
+### Tabindex values
+
+| Value | Effect |
+| --- | --- |
+| 0 | Includes the element in normal Tab navigation |
+| -1 | Enables programmatic focus without adding a normal Tab stop |
+| Positive | Changes the normal focus order; generally avoid |
+
+Native buttons and form controls are already focusable. Do not add tabindex unnecessarily. Keep a visible focus indicator and avoid hiding the focused element behind overlays. If an element is deleted, move focus to a logical remaining control rather than losing the user's position.
+
+### Focus versus announcements
+
+- Opening a modal changes interaction context, so focus moves inside.
+- A Changes saved message normally keeps focus where it is and uses a status announcement.
+- Keyboard focus and a screen reader's reading cursor are related but not identical.
+
+Sources: [keyboard interface](https://www.w3.org/WAI/ARIA/apg/practices/keyboard-interface/), [modal dialog pattern](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/), [native dialog](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/dialog).
+
+## Keyboard controls and custom shortcuts
+
+Keyboard accessibility means a user can complete a task without a mouse. Optional application shortcuts can make that task faster, but must not replace ordinary accessible controls.
+
+| Key | Expected use |
+| --- | --- |
+| Tab | Move to the next control or component |
+| Shift + Tab | Move to the previous control or component |
+| Enter | Activate a focused button or link |
+| Space | Activate a focused button or toggle a checkbox |
+| Arrow keys | Navigate inside applicable components, such as radio groups or tabs |
+| Escape | Dismiss a dialog or popup where that pattern applies |
+
+Follow the pattern for the component rather than making every key behave the same everywhere. Tab generally moves between components; arrows often move inside composite widgets.
+
+### Native button example
+
+```html
+<button id="saveButton" type="button">Save</button>
+
+<script>
+  document.querySelector("#saveButton").addEventListener("click", () => {
+    console.log("Saved!");
+  });
+</script>
+```
+
+After focusing this button with Tab, Enter or Space activates it and runs its click handler. Do not add a second keyboard activation handler that accidentally triggers the action twice.
+
+### Custom shortcut rules
+
+An issue tracker might offer N for next issue or P for previous issue. Such shortcuts are optional design examples, not required conventions.
+
+- Avoid conflicts with browser, operating-system and assistive-technology commands.
+- Do not accidentally trigger navigation or actions while a user types in an input or editor.
+- Make shortcuts discoverable and preserve another way to perform the action.
+- For character-only shortcuts, provide disabling, remapping to include a non-character modifier, or activation only while the relevant component has focus.
+- Test actual key combinations across the supported systems and keyboard layouts.
+
+The character-shortcut criterion also covers printable-character sequences; merely requiring Shift to produce a symbol does not necessarily avoid it.
+
+Sources: [keyboard interface guidance](https://www.w3.org/WAI/ARIA/apg/practices/keyboard-interface/), [character key shortcuts](https://www.w3.org/WAI/WCAG22/Understanding/character-key-shortcuts.html).
+
+## Skip links
+
+A skip link is an early link that bypasses repeated material such as a header and navigation, taking keyboard users to the main content. Without one, a user might have to traverse many navigation links again on every page.
+
+It is one technique for the Level A Bypass Blocks requirement, not the only possible technique. An always-visible skip link is valid; one revealed on focus can also work.
+
+Runnable example: [skip-links.html](examples/skip-links.html).
+
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Skip Links Practice</title>
+  <style>
+    .skip-link {
+      position: absolute;
+      top: 0;
+      left: 0;
+      padding: 12px;
+      background: #111;
+      color: white;
+      z-index: 1000;
+      transform: translateY(-100%);
+    }
+
+    .skip-link:focus {
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <!-- First focusable element on the page. -->
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header>
+    <nav aria-label="Primary">
+      <a href="#news">News</a>
+      <a href="#sports">Sports</a>
+    </nav>
+  </header>
+
+  <main id="main-content" tabindex="-1">
+    <h1>Today's updates</h1>
+    <section id="news">
+      <h2>News</h2>
+      <p>Latest news stories.</p>
+      <a href="#sports">Read sports updates</a>
+    </section>
+    <section id="sports">
+      <h2>Sports</h2>
+      <p>Latest sports stories.</p>
+    </section>
+  </main>
+</body>
+</html>
+```
+
+- The skip link is the first focusable control.
+- Its fragment href matches the destination ID.
+- tabindex="-1" makes main focusable without adding a routine Tab stop.
+- The link becomes visible when focused.
+- Do not use display:none or visibility:hidden to hide it; that would prevent keyboard access.
+- Do not only check that the page scrolls. Verify focus reaches main and subsequent Tab navigation continues from there.
+
+Test by reloading, pressing Tab, activating the skip link with Enter and then pressing Tab again. In this example, the next Tab should reach Read sports updates in the main content rather than returning to the header links.
+
+Sources: [skip-link technique](https://www.w3.org/WAI/WCAG22/Techniques/general/G1), [Bypass Blocks](https://www.w3.org/WAI/WCAG22/Understanding/bypass-blocks.html).
+
+## Contrast and contrast ratio
+
+Contrast is the visual difference between foreground and background colors. Contrast ratio measures their relative-luminance difference. It describes a color pair, not the size of the text.
+
+- 1:1 is no luminance contrast.
+- Pure black against pure white is 21:1, the maximum.
+- Light-gray text on white can be hard to distinguish even if it looks attractive.
+
+| Text size | AA minimum | AAA minimum |
+| --- | --- | --- |
+| Normal | 4.5:1 | 7:1 |
+| Large | 3:1 | 4.5:1 |
+
+Large text generally means at least 18pt regular, equivalent to 24 CSS pixels, or 14pt bold, about 18.7 CSS pixels. Criteria have exceptions, including text in logos and inactive controls. Do not round a failing result up to the threshold.
+
+Essential visual information identifying controls, states and meaningful graphics generally needs 3:1 against adjacent colors at AA, subject to exceptions. Button text still follows text contrast rules. A border is not mandatory for every button if another sufficiently contrasting cue identifies the control.
+
+For a button, check the label against its background and any essential visual cues against their adjacent colors.
+
+Runnable comparison: [contrast.html](examples/contrast.html). It intentionally includes a failing sample and is not a conforming production page.
+
+```html
+<p class="low-contrast">This text may be difficult to read.</p>
+<p class="high-contrast">This text is easier to distinguish.</p>
+
+<style>
+  body { background-color: #ffffff; }
+  .low-contrast { color: #dddddd; }
+  .high-contrast { color: #000000; }
+</style>
+```
+
+Use a contrast checker on the actual foreground and background, including relevant hover, focus and selected states. A successful automated contrast check alone does not establish full accessibility.
+
+Sources: [minimum text contrast](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html), [enhanced contrast](https://www.w3.org/WAI/WCAG22/Understanding/contrast-enhanced.html), [non-text contrast](https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html).
+
 ## Run and test the examples
 
 From the repository root:
@@ -364,6 +622,9 @@ python3 -m http.server 3005 --directory SystemDesign/accessibility/examples
 
 - [Live regions demo](http://localhost:3005/live-regions.html)
 - [Semantic HTML and ARIA demo](http://localhost:3005/semantic-html-and-aria.html)
+- [Focus management demo](http://localhost:3005/focus-management.html)
+- [Skip links demo](http://localhost:3005/skip-links.html)
+- [Contrast comparison](http://localhost:3005/contrast.html)
 
 Use Tab and Shift+Tab to navigate, Enter or Space on buttons, and a screen reader to inspect meaning. In the second example, open and close Filters, toggle Mute, add an item, and open the help dialog. Native dialog behavior supports Escape to close.
 
@@ -378,3 +639,8 @@ For a full app review, combine automated checks with manual keyboard and screen-
 - ARIA describes controls; implementation must keep behavior and state consistent.
 - A live region communicates an update without moving focus.
 - Polite waits for a suitable opportunity; assertive requests urgency; off is not hidden.
+- Only some roles provide live defaults; role identifies meaning while aria-live specifies announcement priority.
+- Focus management keeps the interaction point predictable; routine announcements should not steal focus.
+- Native keyboard behavior comes first; custom shortcuts must avoid conflicts and accidental activation.
+- Skip links bypass repeated navigation and must move focus, not only scroll.
+- Contrast describes a color pair. AA text targets are normally 4.5:1, or 3:1 for large text.

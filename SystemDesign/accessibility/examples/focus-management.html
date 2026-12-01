@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Focus Management Practice</title>
+</head>
+<body>
+  <h1>Focus Management Practice</h1>
+  <p>Tab to Edit profile and activate it. Close with the button or Escape.</p>
+  <button id="openButton" type="button">Edit profile</button>
+
+  <dialog id="profileDialog" aria-labelledby="dialogTitle">
+    <h2 id="dialogTitle" tabindex="-1">Edit your profile</h2>
+    <label for="name">Name</label>
+    <input id="name" autocomplete="name">
+    <button id="closeButton" type="button">Close</button>
+  </dialog>
+
+  <script>
+    const openButton = document.querySelector("#openButton");
+    const closeButton = document.querySelector("#closeButton");
+    const dialog = document.querySelector("#profileDialog");
+    const title = document.querySelector("#dialogTitle");
+
+    openButton.addEventListener("click", () => {
+      dialog.showModal();
+      title.focus();
+    });
+
+    closeButton.addEventListener("click", () => {
+      dialog.close();
+    });
+
+    // Handles closing through either the button or Escape.
+    dialog.addEventListener("close", () => {
+      openButton.focus();
+    });
+  </script>
+</body>
+</html>
