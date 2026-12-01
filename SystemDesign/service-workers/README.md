@@ -4,6 +4,10 @@ A service worker is a browser-managed, event-driven JavaScript worker that runs 
 
 This single-page example shows registration, installation, activation and network-first navigation handling. Caching and offline behavior happen because of the code, not automatically.
 
+## Asset caching practice project
+
+The [serviceWorker practice project](examples/serviceWorker/README.md) includes the original HTML, CSS, JavaScript, worker and image from the local practice folder. It demonstrates precaching multiple assets and starting runtime cache writes, with run instructions and code limitations documented alongside the unchanged source.
+
 ## Registration and events
 
 | Step or event | Meaning | What this example does |

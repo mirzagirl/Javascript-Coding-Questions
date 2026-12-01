@@ -19,6 +19,8 @@ Frontend system-design revision notes with definitions, practical examples and i
 
 ## Practice applications
 
+- [Service worker asset caching project](service-workers/examples/serviceWorker/README.md) — the original local serviceWorker files with HTML, CSS, registration code, worker and image.
+
 - [Accessibility examples](accessibility/README.md#run-and-test-the-examples) — semantic HTML, ARIA, live regions, focus management, skip links and contrast.
 
 - [Service worker offline page](service-workers/examples/offline-page/index.html) — a two-file example with registration, precaching, cache cleanup and a network-first fallback. Follow the [run instructions](service-workers/README.md#runnable-files) to serve it locally.
